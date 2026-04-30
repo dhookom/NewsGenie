@@ -27,6 +27,11 @@ def _normalize_newsapi_lang(raw: str) -> str:
     return raw.strip()
 
 
+def _blocked_domain_substrings() -> tuple[str, ...]:
+    raw = os.getenv("NEWS_BLOCKED_DOMAIN_SUBSTR", "")
+    return tuple(x.strip().lower() for x in raw.split(",") if x.strip())
+
+
 @lru_cache
 def get_settings() -> dict[str, str | bool | int]:
     port = int(os.getenv("STREAMLIT_SERVER_PORT", "8555"))
@@ -52,5 +57,6 @@ def get_settings() -> dict[str, str | bool | int]:
         "newsapi_everything_language": _normalize_newsapi_lang(
             os.getenv("NEWSAPI_EVERYTHING_LANGUAGE", "en")
         ),
+        "news_blocked_domain_substr": _blocked_domain_substrings(),
     }
 

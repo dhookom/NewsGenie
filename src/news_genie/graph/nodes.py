@@ -457,6 +457,16 @@ def synthesis_node(state: GraphState) -> dict:
     if tool_errors:
         err_txt = "\nTool notices for transparency:\n- " + "\n- ".join(tool_errors[:5])
 
+    nonempty_articles_rule = ""
+    if articles:
+        nonempty_articles_rule = (
+            "If the Articles list below contains numbered rows (title + URL), you MUST summarize "
+            "them using each title and description snippet—treat them as the retrieval result. "
+            "Do not claim that headlines could not be retrieved or that URLs contain no usable "
+            "information when those rows are present; at minimum restate each title faithfully "
+            "and link it to its URL.\n"
+        )
+
     sys = SystemMessage(
         content=(
             "You are NewsGenie. Answer using ONLY the provided sources for factual claims "
@@ -468,6 +478,7 @@ def synthesis_node(state: GraphState) -> dict:
             "(API keys, quotas, NEWS_MAX_ARTICLE_AGE_DAYS, NEWS_DROP_MISSING_PUBLISHED_AT, "
             "NEWSAPI_EVERYTHING_LANGUAGE=omit). "
             "Always end with a 'Sources' section repeating key outlets, **trust scores**, and URLs.\n"
+            f"{nonempty_articles_rule}"
             f"{_NO_FAKE_CUTOFF_INSTRUCTION}\n"
             f"{low_conf}{conflict_txt}{err_txt}"
         )

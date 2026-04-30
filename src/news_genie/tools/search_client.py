@@ -6,6 +6,7 @@ from typing import Any, Optional, Tuple
 from news_genie.config import get_settings
 from news_genie.models import Article, NewsCategory
 from news_genie.category_inference import sharpen_news_query
+from news_genie.tools.article_quality import filter_retrieval_articles
 from news_genie.tools.freshness import filter_articles_max_age
 
 logger = logging.getLogger(__name__)
@@ -82,10 +83,16 @@ def tavily_search_news(
                 provenance="web_search",
             )
         )
+    blocked = tuple(get_settings()["news_blocked_domain_substr"])
+    articles, qual_notes = filter_retrieval_articles(
+        articles,
+        blocked_domain_substrings=blocked,
+    )
+    extra_note = "; ".join(qual_notes) if qual_notes else None
     articles = filter_articles_max_age(
         articles,
         max_age_days=max_age,
         drop_missing_published_at=bool(settings["news_drop_missing_published_at"]),
     )
     cap = int(settings["max_articles_for_llm"])
-    return articles[:cap], None
+    return articles[:cap], extra_note

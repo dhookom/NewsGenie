@@ -11,6 +11,7 @@ import httpx
 from news_genie.config import get_settings
 from news_genie.category_inference import sharpen_news_query
 from news_genie.models import Article, NewsCategory, newsapi_category
+from news_genie.tools.article_quality import filter_retrieval_articles
 from news_genie.tools.freshness import filter_articles_max_age
 
 logger = logging.getLogger(__name__)
@@ -491,6 +492,14 @@ def fetch_top_headlines(
                             err_parts.append(f"/top-headlines {hs} category-only: {eth2}")
                         if merged_raw:
                             break
+
+                merged_raw, qual_notes = filter_retrieval_articles(
+                    merged_raw,
+                    blocked_domain_substrings=tuple(
+                        settings["news_blocked_domain_substr"]
+                    ),
+                )
+                err_parts.extend(qual_notes)
 
                 merged, used_relaxed = _finalize_recency(
                     merged_raw,
